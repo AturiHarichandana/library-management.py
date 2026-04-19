@@ -1,0 +1,95 @@
+import json
+import os
+
+FILE = "library.json"
+
+class Book:
+    def __init__(self, title, author, issued=False):
+        self.title = title
+        self.author = author
+        self.issued = issued
+
+    def to_dict(self):
+        return {
+            "title": self.title,
+            "author": self.author,
+            "issued": self.issued
+        }
+
+
+class Library:
+    def __init__(self):
+        self.books = []
+        self.load()
+
+    def load(self):
+        if os.path.exists(FILE):
+            with open(FILE, "r") as f:
+                data = json.load(f)
+                self.books = [Book(**b) for b in data]
+
+    def save(self):
+        with open(FILE, "w") as f:
+            json.dump([b.to_dict() for b in self.books], f, indent=4)
+
+    def add_book(self):
+        title = input("Title: ")
+        author = input("Author: ")
+        self.books.append(Book(title, author))
+        self.save()
+        print(" Book added!")
+
+    def search(self):
+        key = input("Search title/author: ").lower()
+        for b in self.books:
+            if key in b.title.lower() or key in b.author.lower():
+                print(f"{b.title} by {b.author} | Issued: {b.issued}")
+
+    def issue_book(self):
+        title = input("Enter title to issue: ")
+        for b in self.books:
+            if b.title == title and not b.issued:
+                b.issued = True
+                self.save()
+                print("Issued!")
+                return
+        print("Not available!")
+
+    def return_book(self):
+        title = input("Enter title to return: ")
+        for b in self.books:
+            if b.title == title and b.issued:
+                b.issued = False
+                self.save()
+                print("Returned!")
+                return
+        print("Not found!")
+
+    def report(self):
+        total = len(self.books)
+        issued = sum(1 for b in self.books if b.issued)
+        print(f"Total Books: {total}")
+        print(f"Issued Books: {issued}")
+
+
+def main():
+    lib = Library()
+    while True:
+        print("\n1.Add 2.Search 3.Issue 4.Return 5.Report 6.Exit")
+        c = input("Choice: ")
+
+        if c == "1":
+            lib.add_book()
+        elif c == "2":
+            lib.search()
+        elif c == "3":
+            lib.issue_book()
+        elif c == "4":
+            lib.return_book()
+        elif c == "5":
+            lib.report()
+        elif c == "6":
+            break
+
+if __name__ == "__main__":
+    main()
